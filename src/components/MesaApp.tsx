@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { ListStatus, Restaurant } from "@/lib/types";
 import { useLists } from "@/lib/useLists";
+import { districtOf, OTHER } from "@/lib/districts";
 import { RestaurantCard } from "./RestaurantCard";
 import { RestaurantForm } from "./RestaurantForm";
 
@@ -34,6 +35,7 @@ export function MesaApp() {
   const [mapShow, setMapShow] = useState<{ want: boolean; been: boolean }>({ want: true, been: true });
   const [locating, setLocating] = useState(false);
   const [query, setQuery] = useState("");
+  const [district, setDistrict] = useState("All");
   const [town, setTown] = useState("All");
   const [sort, setSort] = useState<Sort>("recent");
   const [adding, setAdding] = useState(false);
@@ -48,11 +50,20 @@ export function MesaApp() {
   const all = Object.values(items);
   const counts = { want: all.filter((r) => r.status === "want").length, been: all.filter((r) => r.status === "been").length };
   const inTab = tab === "all" ? all : all.filter((r) => r.status === tab);
-  const towns = useMemo(() => ["All", ...Array.from(new Set(inTab.map((r) => r.town).filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt"))], [inTab]);
+  const sortPt = (x: string, y: string) => (x === OTHER ? 1 : y === OTHER ? -1 : x.localeCompare(y, "pt"));
+  const withDistrict = useMemo(() => inTab.map((r) => ({ r, d: districtOf(r) })), [inTab]);
+  const districts = useMemo(() => ["All", ...Array.from(new Set(withDistrict.map((x) => x.d))).sort(sortPt)], [withDistrict]);
+  const activeDistrict = districts.includes(district) ? district : "All";
+  const towns = useMemo(
+    () => activeDistrict === "All" ? [] : ["All", ...Array.from(new Set(withDistrict.filter((x) => x.d === activeDistrict).map((x) => x.r.town).filter(Boolean))).sort((x, y) => x.localeCompare(y, "pt"))],
+    [withDistrict, activeDistrict],
+  );
   const activeTown = towns.includes(town) ? town : "All";
 
   const q = norm(query.trim());
-  const shown = inTab
+  const shown = withDistrict
+    .filter((x) => activeDistrict === "All" || x.d === activeDistrict)
+    .map((x) => x.r)
     .filter((r) => activeTown === "All" || r.town === activeTown)
     .filter((r) => !q || [r.name, r.address, r.cuisine, r.note].some((f) => norm(f).includes(q)))
     .sort((a, b) => {
@@ -145,7 +156,7 @@ export function MesaApp() {
                 if (v.lat == null) placeOnMap(id, v);
                 setAdding(false);
                 setTab((t) => (t === "all" ? "all" : v.status));
-                setQuery(""); setTown("All");
+                setQuery(""); setDistrict("All"); setTown("All");
                 setToast(`${v.name} added to ${v.status === "want" ? "your wish list" : "Been there"}`);
               }}
             />
@@ -188,9 +199,16 @@ export function MesaApp() {
               <input id="search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your list: name, address, food, notes" aria-label="Search your list" autoComplete="off" />
             </div>
             <div className="toolrow">
-              {towns.length > 2 && (
-                <div className="chips" role="group" aria-label="Filter by town">
-                  {towns.map((t) => <button key={t} className="chip" aria-pressed={t === activeTown} onClick={() => setTown(t)}>{t}</button>)}
+              {districts.length > 2 && (
+                <div className="chipcol">
+                  <div className="chips" role="group" aria-label="Filter by district">
+                    {districts.map((d) => <button key={d} className="chip" aria-pressed={d === activeDistrict} onClick={() => { setDistrict(d); setTown("All"); }}>{d}</button>)}
+                  </div>
+                  {towns.length > 2 && (
+                    <div className="chips chips-sub" role="group" aria-label="Filter by town">
+                      {towns.map((t) => <button key={t} className="chip" aria-pressed={t === activeTown} onClick={() => setTown(t)}>{t}</button>)}
+                    </div>
+                  )}
                 </div>
               )}
               <label className="sort">
@@ -221,7 +239,7 @@ export function MesaApp() {
             )}
           </div>
         ) : shown.length === 0 ? (
-          <div className="empty"><h2>Nothing matches “{query}”</h2><p>Try another word, or pick “All” towns.</p></div>
+          <div className="empty"><h2>Nothing matches “{query}”</h2><p>Try another word, or pick “All” districts.</p></div>
         ) : (
           <ul className="list">
             {shown.map((r) => (

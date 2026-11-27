@@ -225,3 +225,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
   .tab .n { margin-left: 2px; padding: 0 5px; font-size: .75rem; }
 }
 
+
+/* Two-level location filter: districts, then the towns of the chosen district */
+.chipcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 100%; }
+.chips-sub .chip { font-size: .82rem; padding: 3px 10px; background: transparent; }
+.chips-sub .chip[aria-pressed="true"] { background: var(--accent); }
