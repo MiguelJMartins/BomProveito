@@ -96,7 +96,7 @@ export function MesaApp() {
         <div className="wrap">
           <div className="plaque">
             <h1>Bom Proveito</h1>
-            <p className="tagline"><strong className="tagline-lead">My favorite restaurants in Portugal</strong>The places I&apos;ve tried and recommend, and those still waiting on my wish list.</p>
+            <p className="tagline"><strong className="tagline-lead">My favorite restaurants in Portugal</strong>The places I have been and recommend,<br />and those still waiting on my wish list.</p>
           </div>
         </div>
       </header>
