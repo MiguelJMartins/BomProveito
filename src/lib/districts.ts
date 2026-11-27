@@ -26,7 +26,10 @@ const DISTRICTS: Record<string, string> = {
 
 /** Well-known places that are not municipalities, mapped to the one they belong to. */
 const PLACES: Record<string, string> = {
-  Amoreira: "Óbidos", "Praia d'El Rey": "Óbidos", "Foz do Arelho": "Caldas da Rainha", "São Martinho do Porto": "Alcobaça",
+  Malveira: "Mafra", "A dos Cunhados": "Torres Vedras", "Santa Cruz": "Torres Vedras", Benedita: "Alcobaça", "Évora de Alcobaça": "Alcobaça",
+  Aljubarrota: "Alcobaça", "Salir do Porto": "Caldas da Rainha", "Santa Catarina": "Caldas da Rainha", "Serra d'El Rei": "Peniche",
+  "Atouguia da Baleia": "Peniche", "São Pedro de Moel": "Marinha Grande", "Vieira de Leiria": "Marinha Grande", Famalicão: "Nazaré",
+  Sobral: "Sobral de Monte Agraço", "Ponte de Lima": "Ponte de Lima", Amoreira: "Óbidos", "Praia d'El Rey": "Óbidos", "Foz do Arelho": "Caldas da Rainha", "São Martinho do Porto": "Alcobaça",
   Baleal: "Peniche", Ericeira: "Mafra", Cascais: "Cascais", Estoril: "Cascais", Carcavelos: "Cascais", Queluz: "Sintra",
   Algés: "Oeiras", "Vila Nova de Gaia": "Vila Nova de Gaia", Tróia: "Grândola", Comporta: "Grândola", Sagres: "Vila do Bispo",
   Carvoeiro: "Lagoa", Albufeira: "Albufeira", Quarteira: "Loulé", Vilamoura: "Loulé", Almancil: "Loulé", Sintra: "Sintra",
