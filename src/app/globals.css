@@ -206,3 +206,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 .signin p { margin: 0; }
 .signin input { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font: 1rem var(--body); background: var(--surface); color: var(--fg); }
 .signin-error { color: var(--danger); font-size: .9rem; }
+
+/* The sign-in controls sit on the tile pattern, so they get a solid background to stay readable. */
+.authbar .btn, .authbar > span { background: var(--surface); border: 1px solid var(--accent); color: var(--accent); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: .88rem; box-shadow: 0 1px 4px rgba(15, 42, 102, .2); }
+.authbar > span { border-color: var(--line); color: var(--muted); font-weight: 400; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.authbar .btn:hover { background: var(--accent); color: var(--bg); }
