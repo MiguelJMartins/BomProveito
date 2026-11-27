@@ -26,7 +26,7 @@ const DISTRICTS: Record<string, string> = {
 
 /** Well-known places that are not municipalities, mapped to the one they belong to. */
 const PLACES: Record<string, string> = {
-  "São Félix da Marinha": "Vila Nova de Gaia", Canidelo: "Vila Nova de Gaia", Valadares: "Vila Nova de Gaia", Malveira: "Mafra", "A dos Cunhados": "Torres Vedras", "Santa Cruz": "Torres Vedras", Benedita: "Alcobaça", "Évora de Alcobaça": "Alcobaça",
+  "São Félix da Marinha": "Vila Nova de Gaia", Canidelo: "Vila Nova de Gaia", Valadares: "Vila Nova de Gaia", "Ponte do Rol": "Torres Vedras", Malveira: "Mafra", "A dos Cunhados": "Torres Vedras", "Santa Cruz": "Torres Vedras", Benedita: "Alcobaça", "Évora de Alcobaça": "Alcobaça",
   Aljubarrota: "Alcobaça", "Salir do Porto": "Caldas da Rainha", "Santa Catarina": "Caldas da Rainha", "Serra d'El Rei": "Peniche",
   "Atouguia da Baleia": "Peniche", "São Pedro de Moel": "Marinha Grande", "Vieira de Leiria": "Marinha Grande", Famalicão: "Nazaré",
   Sobral: "Sobral de Monte Agraço", "Ponte de Lima": "Ponte de Lima", Amoreira: "Óbidos", "Praia d'El Rey": "Óbidos", "Foz do Arelho": "Caldas da Rainha", "São Martinho do Porto": "Alcobaça",
