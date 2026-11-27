@@ -50,6 +50,13 @@ for (const [place, muni] of Object.entries(PLACES)) {
 
 export const OTHER = "Other";
 
+/** First four digits of a postcode, for the Oeste area: used when the town name is not recognised. */
+const POSTCODES: Record<string, string> = {
+  "2450": "Nazaré", "2460": "Alcobaça", "2475": "Alcobaça", "2480": "Porto de Mós", "2500": "Caldas da Rainha", "2504": "Caldas da Rainha",
+  "2510": "Óbidos", "2520": "Peniche", "2530": "Lourinhã", "2540": "Bombarral", "2550": "Cadaval", "2560": "Torres Vedras",
+  "2565": "Torres Vedras", "2580": "Alenquer", "2590": "Sobral de Monte Agraço", "2640": "Mafra", "2655": "Mafra", "2665": "Mafra",
+};
+
 /** The district of a restaurant: from its town, then any part of its address. "Other" if unknown. */
 export function districtOf(r: Pick<Restaurant, "town" | "address">): string {
   const parts = [r.town, ...r.address.split(",")].map((p) => norm(p.replace(/\d{4}(-\d{3})?/g, "")));
@@ -58,5 +65,7 @@ export function districtOf(r: Pick<Restaurant, "town" | "address">): string {
   const text = " " + parts.join(" , ") + " ";
   let best = "";
   for (const k of byPlace.keys()) if (k.length > best.length && text.includes(" " + k + " ")) best = k;
-  return best ? byPlace.get(best)! : OTHER;
+  if (best) return byPlace.get(best)!;
+  const pc = r.address.match(/\b(\d{4})-\d{3}\b/)?.[1];
+  return (pc && byPlace.get(norm(POSTCODES[pc] || ""))) || OTHER;
 }
