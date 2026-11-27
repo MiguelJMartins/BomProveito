@@ -42,12 +42,12 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
           {showStatus && <span className={`statuspill ${r.status}`}>{r.status === "want" ? "Wish list" : "Been there"}</span>}
           <h3 className="name">{r.name}</h3>
           <p className="meta">
-            {r.flag && <><span className="flag" aria-hidden="true">{r.flag}</span>{meta.length > 0 && " · "}</>}
             {meta.join(" · ")}
             {r.price > 0 && <> · <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span></>}
             {" · "}
             <a href={mapsUrl(r)} target="_blank" rel="noopener noreferrer">Map</a>
           </p>
+          {r.flag && <p className="flagline" aria-label="Country of the food">{r.flag}</p>}
         </div>
         {!readOnly && <div className="actions">
           <button className={`btn ${r.status === "want" ? "been" : "want"}`} onClick={onMove}>
