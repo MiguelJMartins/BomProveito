@@ -50,7 +50,7 @@ function drawPins(leaflet: typeof import("leaflet"), m: LeafletMap, layer: Layer
 
 /**
  * A map of your restaurants: orange pins for the wish list, green for places you've been.
- * Map tiles come from OpenStreetMap (free; attribution shown in the corner).
+ * Map tiles: CARTO "Positron" on OpenStreetMap data (free; attribution shown in the corner).
  */
 export function MapView({ places }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -67,9 +67,12 @@ export function MapView({ places }: Props) {
       const leaflet = (mod as unknown as { default?: typeof import("leaflet") }).default ?? mod;
       L.current = leaflet;
       map.current = leaflet.map(box.current, { scrollWheelZoom: false, zoomSnap: 0.5 });
-      leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      // A quiet, minimal basemap (no shop or bus-stop icons), tinted blue by the filter below.
+      leaflet.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
       }).addTo(map.current);
       pins.current = leaflet.layerGroup().addTo(map.current);
       drawPins(leaflet, map.current, pins.current, latest.current, true);
@@ -86,5 +89,22 @@ export function MapView({ places }: Props) {
     if (L.current && map.current && pins.current) drawPins(L.current, map.current, pins.current, places, false);
   }, [places]);
 
-  return <div ref={box} className="mapbox" role="region" aria-label="Map of your restaurants" />;
+  return (
+    <>
+      {/* Tints the map blue to match the tiles: dark cobalt for text, pale glaze for everything else. */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
+        <defs>
+          <filter id="azulejo-map" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="0.2835 0.9536 0.0963 0 -0.3333  0.2835 0.9536 0.0963 0 -0.3333  0.2835 0.9536 0.0963 0 -0.3333  0 0 0 1 0" />
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0.106 0.965" />
+              <feFuncG type="table" tableValues="0.247 0.976" />
+              <feFuncB type="table" tableValues="0.580 1.000" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+      <div ref={box} className="mapbox" role="region" aria-label="Map of your restaurants" />
+    </>
+  );
 }
