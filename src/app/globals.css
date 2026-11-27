@@ -199,7 +199,6 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 }
 
 /* ---- Online list: sign-in, notices ---- */
-.authbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 4px; min-height: 36px; }
 .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line); background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; font-size: .92rem; }
 .notice.notice-error { background: #fdecea; border-color: var(--danger); color: var(--danger); }
 .signin { display: grid; gap: 10px; max-width: 420px; }
@@ -207,7 +206,9 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 .signin input { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font: 1rem var(--body); background: var(--surface); color: var(--fg); }
 .signin-error { color: var(--danger); font-size: .9rem; }
 
-/* The sign-in controls sit on the tile pattern, so they get a solid background to stay readable. */
-.authbar .btn, .authbar > span { background: var(--surface); border: 1px solid var(--accent); color: var(--accent); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: .88rem; box-shadow: 0 1px 4px rgba(15, 42, 102, .2); }
-.authbar > span { border-color: var(--line); color: var(--muted); font-weight: 400; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.authbar .btn:hover { background: var(--accent); color: var(--bg); }
+
+/* Owner sign in: centered under the footer line */
+.authfoot { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: -6px; }
+.authfoot .panel { width: 100%; max-width: 460px; text-align: left; }
+.authbtn { border-radius: 99px; padding: 8px 20px; border-color: var(--accent); color: var(--accent); background: var(--surface); }
+.authbtn:hover { background: var(--accent); color: var(--bg); }

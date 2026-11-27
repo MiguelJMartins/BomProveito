@@ -94,13 +94,6 @@ export function MesaApp() {
     <>
       <header className="band">
         <div className="wrap">
-          <div className="authbar">
-            {canEdit ? (
-              <><span className="muted small">Signed in as {email}</span><button className="btn quiet" onClick={signOut}>Sign out</button></>
-            ) : (
-              <button className="btn quiet" onClick={() => setSigningIn((v) => !v)}>Owner sign in</button>
-            )}
-          </div>
           <div className="plaque">
             <h1>Bom Proveito</h1>
             <p className="tagline"><strong className="tagline-lead">My favorite restaurants in Portugal</strong>The places I&apos;ve tried and recommend, and those still waiting on my wish list.</p>
@@ -137,30 +130,6 @@ export function MesaApp() {
           </div>
         )}
 
-        {signingIn && !canEdit && (
-          <section className="panel" aria-label="Owner sign in">
-            <h2 className="panel-title">Owner sign in</h2>
-            {signState === "sent" ? (
-              <p>Check your email and tap the link. You&apos;ll come back here signed in.</p>
-            ) : (
-              <form
-                className="signin"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!signEmail.trim()) return;
-                  setSignState("sending"); setSignError("");
-                  const err = await signIn(signEmail.trim());
-                  if (err) { setSignError(err); setSignState("idle"); } else setSignState("sent");
-                }}
-              >
-                <p className="muted">Only the owner can add or change restaurants. We&apos;ll email you a sign-in link, with no password.</p>
-                <input type="email" required value={signEmail} onChange={(e) => setSignEmail(e.target.value)} placeholder="your@email.com" aria-label="Your email" autoComplete="email" />
-                {signError && <p className="signin-error">{signError}</p>}
-                <button className="btn primary" type="submit" disabled={signState === "sending"}>{signState === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
-              </form>
-            )}
-          </section>
-        )}
 
         {adding && canEdit ? (
           <section className="panel" aria-label="Add a restaurant">
@@ -264,6 +233,41 @@ export function MesaApp() {
         )}
 
         <p className="muted small">{canEdit ? "Your lists are saved online. Anyone with the link can see them; only you can change them." : "Shared list. Only the owner can make changes."}</p>
+
+        <div className="authfoot">
+          {canEdit ? (
+            <>
+              <span className="muted small">Signed in as {email}</span>
+              <button className="btn authbtn" onClick={signOut}>Sign out</button>
+            </>
+          ) : (
+            <button className="btn authbtn" onClick={() => setSigningIn((v) => !v)}>Owner sign in</button>
+          )}
+          {signingIn && !canEdit && (
+            <section className="panel" aria-label="Owner sign in">
+              <h2 className="panel-title">Owner sign in</h2>
+              {signState === "sent" ? (
+                <p>Check your email and tap the link. You&apos;ll come back here signed in.</p>
+              ) : (
+                <form
+                  className="signin"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!signEmail.trim()) return;
+                    setSignState("sending"); setSignError("");
+                    const err = await signIn(signEmail.trim());
+                    if (err) { setSignError(err); setSignState("idle"); } else setSignState("sent");
+                  }}
+                >
+                  <p className="muted">Only the owner can add or change restaurants. We&apos;ll email you a sign-in link, with no password.</p>
+                  <input type="email" required value={signEmail} onChange={(e) => setSignEmail(e.target.value)} placeholder="your@email.com" aria-label="Your email" autoComplete="email" />
+                  {signError && <p className="signin-error">{signError}</p>}
+                  <button className="btn primary" type="submit" disabled={signState === "sending"}>{signState === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
+                </form>
+              )}
+            </section>
+          )}
+        </div>
       </main>
 
       <div className="tilestrip" aria-hidden="true" />
