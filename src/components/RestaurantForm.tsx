@@ -77,13 +77,21 @@ export function RestaurantForm({ initial, defaultStatus, submitLabel, onSave, on
         <span>Type of food <span className="opt">optional</span></span>
         <input id={`${idp}-cuisine`} maxLength={40} list="types" value={v.cuisine} onChange={(e) => set("cuisine", e.target.value)} placeholder="e.g. Tasca" />
       </label>
-      <label>
-        <span>Country of the food <span className="opt">optional</span></span>
-        <select id={`${idp}-flag`} value={v.flag || ""} onChange={(e) => setV((p) => ({ ...p, flag: e.target.value || undefined }))}>
-          <option value="">No flag</option>
-          {[...CUISINE_FLAGS].sort((a, b) => a[1].localeCompare(b[1], "en")).map(([f, n]) => <option key={n} value={f}>{f} {n}</option>)}
-        </select>
-      </label>
+      <div className="full flagpick" role="group" aria-label="Country of the food">
+        <span>Country of the food <span className="opt">optional, pick one or more</span></span>
+        <div className="chips">
+          {[...CUISINE_FLAGS].sort((x, y) => x[1].localeCompare(y[1], "en")).map(([f, n]) => {
+            const on = (v.flag || "").split(" ").includes(f);
+            return (
+              <button type="button" key={n} className="chip" aria-pressed={on} onClick={() => setV((p) => {
+                const cur = (p.flag || "").split(" ").filter(Boolean);
+                const next = cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f];
+                return { ...p, flag: next.join(" ") || undefined };
+              })}>{f} {n}</button>
+            );
+          })}
+        </div>
+      </div>
       <label>
         Price
         <select id={`${idp}-price`} value={v.price} onChange={(e) => set("price", +e.target.value)}>
