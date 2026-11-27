@@ -33,21 +33,23 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
     );
   }
 
-  const meta = [r.cuisine, r.address].filter(Boolean);
-
   return (
     <li className="row">
       <div className="rowtop">
         <div className="info">
           {showStatus && <span className={`statuspill ${r.status}`}>{r.status === "want" ? "Wish list" : "Been there"}</span>}
           <h3 className="name">{r.name}</h3>
+          {(r.flag || r.cuisine) && (
+            <p className="meta">
+              {r.flag && <span className="flag" aria-hidden="true">{r.flag}</span>}
+              {r.flag && r.cuisine && " · "}
+              {r.cuisine}
+            </p>
+          )}
           <p className="meta">
-            {meta.join(" · ")}
-            {r.price > 0 && <> · <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span></>}
-            {" · "}
+            {r.address && <>{r.address} · </>}
             <a href={mapsUrl(r)} target="_blank" rel="noopener noreferrer">Map</a>
           </p>
-          {r.flag && <p className="flagline" aria-label="Country of the food">{r.flag}</p>}
         </div>
         {!readOnly && <div className="actions">
           <button className={`btn ${r.status === "want" ? "been" : "want"}`} onClick={onMove}>
@@ -66,16 +68,19 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
       </div>
 
       <div className="extra">
-        {r.status === "been" && (
-          <>
-            <span className="stars" role="group" aria-label="Your rating">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" className={n <= r.rating ? "on" : ""} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={n <= r.rating}
-                  disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined}
-                  onClick={() => onEdit({ rating: r.rating === n ? 0 : n })}>★</button>
-              ))}
-            </span>
-          </>
+        {(r.status === "been" || r.price > 0) && (
+          <div className="ratingline">
+            {r.status === "been" && (
+              <span className="stars" role="group" aria-label="Your rating">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" className={n <= r.rating ? "on" : ""} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={n <= r.rating}
+                    disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined}
+                    onClick={() => onEdit({ rating: r.rating === n ? 0 : n })}>★</button>
+                ))}
+              </span>
+            )}
+            {r.price > 0 && <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span>}
+          </div>
         )}
         {(!readOnly || r.note) && <input
           id={`note-${r.id}`}
