@@ -273,6 +273,8 @@ export function MesaApp() {
             </section>
           )}
         </div>
+
+        <p className="credit">Bom Proveito from MJM Advisors</p>
       </main>
 
       <div className="tilestrip" aria-hidden="true" />
