@@ -50,7 +50,7 @@ function drawPins(leaflet: typeof import("leaflet"), m: LeafletMap, layer: Layer
 
 /**
  * A map of your restaurants: orange pins for the wish list, green for places you've been.
- * Map tiles: CARTO "Positron" on OpenStreetMap data (free; attribution shown in the corner).
+ * Map tiles: Esri "Light Gray Canvas" (free, no key; attribution shown in the corner).
  */
 export function MapView({ places }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -67,12 +67,17 @@ export function MapView({ places }: Props) {
       const leaflet = (mod as unknown as { default?: typeof import("leaflet") }).default ?? mod;
       L.current = leaflet;
       map.current = leaflet.map(box.current, { scrollWheelZoom: false, zoomSnap: 0.5 });
-      // A quiet, minimal basemap (no shop or bus-stop icons), tinted blue by the filter below.
-      leaflet.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+      // A quiet, minimal basemap (no shop or bus-stop icons) from Esri's free Light Gray Canvas,
+      // plus its town names, tinted blue by the filter below. No API key needed.
+      const esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas";
+      leaflet.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+        maxNativeZoom: 16,
+        maxZoom: 18,
+        attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
+      }).addTo(map.current);
+      leaflet.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+        maxNativeZoom: 16,
+        maxZoom: 18,
       }).addTo(map.current);
       pins.current = leaflet.layerGroup().addTo(map.current);
       drawPins(leaflet, map.current, pins.current, latest.current, true);
