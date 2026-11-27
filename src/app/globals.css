@@ -235,3 +235,4 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 .extra { flex-direction: column; align-items: stretch; gap: 6px; }
 .extra .note { flex: none; width: 100%; }
 .ratingline { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.extra .note.private { background: var(--surface); border-style: dashed; }

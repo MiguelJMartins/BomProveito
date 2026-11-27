@@ -30,7 +30,7 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 type Sort = "recent" | "name" | "rating";
 
 export function MesaApp() {
-  const { items, ready, canEdit, email, error, localLeft, add, edit, move, remove, importLocal, signIn, signOut, dismissError } = useLists();
+  const { items, ready, canEdit, email, error, localLeft, add, edit, move, remove, setPrivateNote, privateNotes, importLocal, signIn, signOut, dismissError } = useLists();
   const [tab, setTab] = useState<Tab>("all");
   const [mapShow, setMapShow] = useState<{ want: boolean; been: boolean }>({ want: true, been: true });
   const [locating, setLocating] = useState(false);
@@ -243,7 +243,8 @@ export function MesaApp() {
         ) : (
           <ul className="list">
             {shown.map((r) => (
-              <RestaurantCard key={r.id} r={r} readOnly={!canEdit} showStatus={tab === "all"}
+              <RestaurantCard key={r.id} r={r} readOnly={!canEdit}
+                privateNote={privateNotes ? privateNotes[r.id] || "" : null} onPrivateNote={(n) => setPrivateNote(r.id, n)} showStatus={tab === "all"}
                 onEdit={(p) => {
                   edit(r.id, p);
                   // A changed address has no map position yet.

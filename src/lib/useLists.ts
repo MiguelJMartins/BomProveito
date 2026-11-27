@@ -25,6 +25,7 @@ type State = {
   session: Session | null;
   error: string;
   localLeft: Restaurant[]; // saved in this browser, not online yet
+  privateNotes: Record<string, string> | null; // owner-only notes; null when signed out or not set up yet
 };
 
 /** Restaurants saved before the address field existed had a town and a neighbourhood instead. */
@@ -42,7 +43,7 @@ function upgrade(r: Stored): Restaurant {
 }
 
 // ---- A tiny store, so every screen sees the same list ----
-const SERVER_STATE: State = { items: null, session: null, error: "", localLeft: [] };
+const SERVER_STATE: State = { items: null, session: null, error: "", localLeft: [], privateNotes: null };
 let state: State = SERVER_STATE;
 const listeners = new Set<() => void>();
 function setState(patch: Partial<State>) {
@@ -73,6 +74,14 @@ async function reload() {
   findLocal();
 }
 
+/** The owner's private notes live in their own table that only the owner can read. */
+async function loadPrivate() {
+  if (!state.session) return setState({ privateNotes: null });
+  const { data, error } = await supabase.from("private_notes").select("id,note");
+  if (error) return setState({ privateNotes: null }); // table not created yet: private notes stay hidden
+  setState({ privateNotes: Object.fromEntries((data ?? []).map((row) => [row.id as string, (row.note as string) || ""])) });
+}
+
 /** Restaurants this browser saved earlier that the online list doesn't have yet. */
 function findLocal() {
   try {
@@ -91,8 +100,8 @@ let started = false;
 function start() {
   if (started) return;
   started = true;
-  supabase.auth.getSession().then(({ data }) => { setState({ session: data.session }); findLocal(); });
-  supabase.auth.onAuthStateChange((_event, session) => { setState({ session }); findLocal(); });
+  supabase.auth.getSession().then(({ data }) => { setState({ session: data.session }); findLocal(); loadPrivate(); });
+  supabase.auth.onAuthStateChange((_event, session) => { setState({ session }); findLocal(); loadPrivate(); });
   reload();
 }
 
@@ -113,6 +122,15 @@ function saveOnline(id: string) {
     void _id;
     const { error } = await supabase.from("restaurants").upsert({ id, data });
     if (error) { fail("Couldn't save: " + error.message); await reload(); }
+  });
+}
+
+function savePrivateOnline(id: string, note: string) {
+  enqueue(async () => {
+    const { error } = note
+      ? await supabase.from("private_notes").upsert({ id, note })
+      : await supabase.from("private_notes").delete().eq("id", id);
+    if (error) { fail("Couldn't save the private note: " + error.message); await loadPrivate(); }
   });
 }
 
@@ -157,6 +175,12 @@ export function useLists() {
     write((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], ...patch } } : prev), () => ({ save: id }));
   }, []);
 
+  const setPrivateNote = useCallback((id: string, note: string) => {
+    if (!state.session || !state.privateNotes) return;
+    setState({ privateNotes: { ...state.privateNotes, [id]: note } });
+    savePrivateOnline(id, note);
+  }, []);
+
   /** Moving a place to "Been there" fills in today's date if none is set. */
   const move = useCallback((id: string, status: ListStatus) => {
     write((prev) => {
@@ -198,6 +222,7 @@ export function useLists() {
     email: s.session?.user.email ?? "",
     error: s.error,
     localLeft: s.localLeft,
-    add, edit, move, remove, importLocal, signIn, signOut, dismissError,
+    privateNotes: s.privateNotes,
+    add, edit, move, remove, setPrivateNote, importLocal, signIn, signOut, dismissError,
   };
 }
