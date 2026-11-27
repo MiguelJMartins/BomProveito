@@ -9,12 +9,13 @@ type Props = {
   onMove: () => void;
   onRemove: () => void;
   readOnly?: boolean; // visitors can look, but not change anything
+  showStatus?: boolean; // label the card with its list (used on the "All" tab)
 };
 
 const mapsUrl = (r: Restaurant) =>
   r.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([r.name, r.address, "Portugal"].filter(Boolean).join(", "));
 
-export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false }: Props) {
+export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, showStatus = false }: Props) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState(r.note);
@@ -38,6 +39,7 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false }
     <li className="row">
       <div className="rowtop">
         <div className="info">
+          {showStatus && <span className={`statuspill ${r.status}`}>{r.status === "want" ? "Wish list" : "Been there"}</span>}
           <h3 className="name">{r.name}</h3>
           <p className="meta">
             {meta.join(" · ")}

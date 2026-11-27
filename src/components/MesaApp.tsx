@@ -12,7 +12,7 @@ const MapView = dynamic(() => import("./MapView").then((m) => m.MapView), {
   loading: () => <div className="mapbox mapbox-loading">Loading the map…</div>,
 });
 
-type Tab = ListStatus | "map";
+type Tab = ListStatus | "all" | "map";
 
 /** Ask the server where a typed-in restaurant is, so it can go on the map. */
 async function findLocation(r: Pick<Restaurant, "name" | "address">): Promise<{ lat: number; lng: number } | null> {
@@ -30,7 +30,7 @@ type Sort = "recent" | "name" | "rating";
 
 export function MesaApp() {
   const { items, ready, canEdit, email, error, localLeft, add, edit, move, remove, importLocal, signIn, signOut, dismissError } = useLists();
-  const [tab, setTab] = useState<Tab>("want");
+  const [tab, setTab] = useState<Tab>("all");
   const [mapShow, setMapShow] = useState<{ want: boolean; been: boolean }>({ want: true, been: true });
   const [locating, setLocating] = useState(false);
   const [query, setQuery] = useState("");
@@ -47,7 +47,7 @@ export function MesaApp() {
 
   const all = Object.values(items);
   const counts = { want: all.filter((r) => r.status === "want").length, been: all.filter((r) => r.status === "been").length };
-  const inTab = all.filter((r) => r.status === tab);
+  const inTab = tab === "all" ? all : all.filter((r) => r.status === tab);
   const towns = useMemo(() => ["All", ...Array.from(new Set(inTab.map((r) => r.town).filter(Boolean))).sort((a, b) => a.localeCompare(b, "pt"))], [inTab]);
   const activeTown = towns.includes(town) ? town : "All";
 
@@ -103,6 +103,9 @@ export function MesaApp() {
 
       <nav className="tabs" aria-label="Sections">
         <div className="wrap" role="tablist">
+          <button role="tab" className="tab" aria-selected={tab === "all"} onClick={() => setTab("all")}>
+            All <span className="n">{all.length}</span>
+          </button>
           <button role="tab" className="tab" aria-selected={tab === "want"} onClick={() => setTab("want")}>
             Wish list <span className="n">{counts.want}</span>
           </button>
@@ -136,12 +139,12 @@ export function MesaApp() {
             <h2 className="panel-title">Add a restaurant</h2>
             <RestaurantForm
               onCancel={() => setAdding(false)}
-              defaultStatus={tab === "map" ? "want" : tab}
+              defaultStatus={tab === "been" ? "been" : "want"}
               onSave={(v) => {
                 const id = add(v);
                 if (v.lat == null) placeOnMap(id, v);
                 setAdding(false);
-                setTab(v.status);
+                setTab((t) => (t === "all" ? "all" : v.status));
                 setQuery(""); setTown("All");
                 setToast(`${v.name} added to ${v.status === "want" ? "your wish list" : "Been there"}`);
               }}
@@ -195,7 +198,7 @@ export function MesaApp() {
                 <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
                   <option value="recent">Recently added</option>
                   <option value="name">Name A–Z</option>
-                  {tab === "been" && <option value="rating">Best rated</option>}
+                  {(tab === "been" || tab === "all") && <option value="rating">Best rated</option>}
                 </select>
               </label>
             </div>
@@ -209,6 +212,8 @@ export function MesaApp() {
             <span className="tile-icon" aria-hidden="true" />
             {!canEdit ? (
               <><h2>Nothing here yet</h2><p>This list doesn&apos;t have any restaurants yet. Check back soon.</p></>
+            ) : tab === "all" ? (
+              <><h2>Nothing here yet</h2><p>Tap <b>+ Add a restaurant</b> to start your list: places you want to try and places you&apos;ve been.</p></>
             ) : tab === "want" ? (
               <><h2>Your wish list is empty</h2><p>Heard about a good tasca? Tap <b>+ Add a restaurant</b> and save it here for later.</p></>
             ) : (
@@ -220,7 +225,7 @@ export function MesaApp() {
         ) : (
           <ul className="list">
             {shown.map((r) => (
-              <RestaurantCard key={r.id} r={r} readOnly={!canEdit}
+              <RestaurantCard key={r.id} r={r} readOnly={!canEdit} showStatus={tab === "all"}
                 onEdit={(p) => {
                   edit(r.id, p);
                   // A changed address has no map position yet.

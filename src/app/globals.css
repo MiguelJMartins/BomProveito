@@ -212,3 +212,15 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 .authfoot .panel { width: 100%; max-width: 460px; text-align: left; }
 .authbtn { border-radius: 99px; padding: 8px 20px; border-color: var(--accent); color: var(--accent); background: var(--surface); }
 .authbtn:hover { background: var(--accent); color: var(--bg); }
+
+/* "All" tab: label each card with the list it is on */
+.statuspill { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; border-radius: 99px; padding: 1px 9px; margin-bottom: 4px; }
+.statuspill.want { color: var(--want); background: var(--want-soft); }
+.statuspill.been { color: var(--been); background: var(--been-soft); }
+
+/* Very small phones: keep all four tabs on one line */
+@media (max-width: 360px) {
+  .tabs .wrap { gap: 0; }
+  .tab { font-size: .9rem; }
+  .tab .n { margin-left: 2px; padding: 0 5px; font-size: .75rem; }
+}
