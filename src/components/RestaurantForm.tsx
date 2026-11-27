@@ -81,7 +81,7 @@ export function RestaurantForm({ initial, defaultStatus, submitLabel, onSave, on
         <span>Country of the food <span className="opt">optional</span></span>
         <select id={`${idp}-flag`} value={v.flag || ""} onChange={(e) => setV((p) => ({ ...p, flag: e.target.value || undefined }))}>
           <option value="">No flag</option>
-          {CUISINE_FLAGS.map(([f, n]) => <option key={n} value={f}>{f} {n}</option>)}
+          {[...CUISINE_FLAGS].sort((a, b) => a[1].localeCompare(b[1], "en")).map(([f, n]) => <option key={n} value={f}>{f} {n}</option>)}
         </select>
       </label>
       <label>
