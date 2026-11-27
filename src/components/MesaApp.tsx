@@ -274,7 +274,7 @@ export function MesaApp() {
           )}
         </div>
 
-        <p className="credit">Bom Proveito from MJM Advisors</p>
+        <p className="muted small">Bom Proveito, curated by MJM Advisors</p>
       </main>
 
       <div className="tilestrip" aria-hidden="true" />
