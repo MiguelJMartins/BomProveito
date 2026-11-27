@@ -40,8 +40,9 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
       <div className="rowtop">
         <div className="info">
           {showStatus && <span className={`statuspill ${r.status}`}>{r.status === "want" ? "Wish list" : "Been there"}</span>}
-          <h3 className="name">{r.flag && <span className="flag" aria-hidden="true">{r.flag} </span>}{r.name}</h3>
+          <h3 className="name">{r.name}</h3>
           <p className="meta">
+            {r.flag && <><span className="flag" aria-hidden="true">{r.flag}</span>{meta.length > 0 && " · "}</>}
             {meta.join(" · ")}
             {r.price > 0 && <> · <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span></>}
             {" · "}

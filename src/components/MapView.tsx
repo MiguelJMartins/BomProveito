@@ -32,8 +32,8 @@ function drawPins(leaflet: typeof import("leaflet"), m: LeafletMap, layer: Layer
       .bindPopup(
         `<div class="pop">
           <span class="pop-tag pop-${r.status}">${r.status === "want" ? "Wish list" : "Been there"}${stars}</span>
-          <strong class="pop-name">${r.flag ? esc(r.flag) + " " : ""}${esc(r.name)}</strong>
-          ${r.cuisine ? `<span class="pop-meta">${esc(r.cuisine)}${price}</span>` : price ? `<span class="pop-meta">${price.slice(3)}</span>` : ""}
+          <strong class="pop-name">${esc(r.name)}</strong>
+          ${r.cuisine ? `<span class="pop-meta">${r.flag ? esc(r.flag) + " · " : ""}${esc(r.cuisine)}${price}</span>` : price ? `<span class="pop-meta">${price.slice(3)}</span>` : ""}
           <span class="pop-addr">${esc(r.address)}</span>
           <a href="${esc(mapsLink(r))}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
         </div>`,
