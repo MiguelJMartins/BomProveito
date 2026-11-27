@@ -33,6 +33,11 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
     );
   }
 
+  // Street on the first line; postcode and town on the second, so the address never breaks mid-way.
+  const split = r.address.match(/^(.*?),\s*(\d{4}(?:-\d{3})?\b.*)$/);
+  const street = split ? split[1] : "";
+  const rest = split ? split[2] : r.address;
+
   return (
     <li className="row">
       <div className="rowtop">
@@ -47,7 +52,8 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
             </p>
           )}
           <p className="meta">
-            {r.address && <>{r.address} · </>}
+            {street && <>{street}<br /></>}
+            {rest && <>{rest} · </>}
             <a href={mapsUrl(r)} target="_blank" rel="noopener noreferrer">Map</a>
           </p>
         </div>
