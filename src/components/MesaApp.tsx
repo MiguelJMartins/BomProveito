@@ -37,7 +37,7 @@ export function MesaApp() {
   const [query, setQuery] = useState("");
   const [district, setDistrict] = useState("All");
   const [town, setTown] = useState("All");
-  const [sort, setSort] = useState<Sort>("recent");
+  const [sort, setSort] = useState<Sort>("name");
   const [adding, setAdding] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [signEmail, setSignEmail] = useState("");
@@ -214,8 +214,8 @@ export function MesaApp() {
               <label className="sort">
                 Sort
                 <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                  <option value="recent">Recently added</option>
                   <option value="name">Name A–Z</option>
+                  <option value="recent">Recently added</option>
                   {(tab === "been" || tab === "all") && <option value="rating">Best rated</option>}
                 </select>
               </label>
