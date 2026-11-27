@@ -8,12 +8,13 @@ type Props = {
   onEdit: (patch: Partial<Restaurant>) => void;
   onMove: () => void;
   onRemove: () => void;
+  readOnly?: boolean; // visitors can look, but not change anything
 };
 
 const mapsUrl = (r: Restaurant) =>
   r.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([r.name, r.address, "Portugal"].filter(Boolean).join(", "));
 
-export function RestaurantCard({ r, onEdit, onMove, onRemove }: Props) {
+export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false }: Props) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState(r.note);
@@ -45,7 +46,7 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove }: Props) {
             <a href={mapsUrl(r)} target="_blank" rel="noopener noreferrer">Map</a>
           </p>
         </div>
-        <div className="actions">
+        {!readOnly && <div className="actions">
           <button className={`btn ${r.status === "want" ? "been" : "want"}`} onClick={onMove}>
             {r.status === "want" ? "✓ I've been" : "Back to wish list"}
           </button>
@@ -58,7 +59,7 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove }: Props) {
           ) : (
             <button className="btn quiet" onClick={() => setConfirming(true)} aria-label={`Delete ${r.name}`}>Delete</button>
           )}
-        </div>
+        </div>}
       </div>
 
       <div className="extra">
@@ -67,25 +68,27 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove }: Props) {
             <span className="stars" role="group" aria-label="Your rating">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" className={n <= r.rating ? "on" : ""} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={n <= r.rating}
+                  disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined}
                   onClick={() => onEdit({ rating: r.rating === n ? 0 : n })}>★</button>
               ))}
             </span>
             <label className="visited">
               Visited
-              <input id={`visited-${r.id}`} type="date" value={r.visited} onChange={(e) => onEdit({ visited: e.target.value })} />
+              <input id={`visited-${r.id}`} type="date" value={r.visited} disabled={readOnly} onChange={(e) => onEdit({ visited: e.target.value })} />
             </label>
           </>
         )}
-        <input
+        {(!readOnly || r.note) && <input
           id={`note-${r.id}`}
+          readOnly={readOnly}
           className="note"
           aria-label={`Notes about ${r.name}`}
           maxLength={500}
           value={note}
           placeholder={r.status === "want" ? "Why go? Who recommended it?" : "What did you eat? Would you go back?"}
           onChange={(e) => setNote(e.target.value)}
-          onBlur={() => { if (note !== r.note) onEdit({ note }); }}
-        />
+          onBlur={() => { if (!readOnly && note !== r.note) onEdit({ note }); }}
+        />}
       </div>
     </li>
   );

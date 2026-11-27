@@ -29,7 +29,7 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 type Sort = "recent" | "name" | "rating";
 
 export function MesaApp() {
-  const { items, ready, add, edit, move, remove } = useLists();
+  const { items, ready, canEdit, email, error, localLeft, add, edit, move, remove, importLocal, signIn, signOut, dismissError } = useLists();
   const [tab, setTab] = useState<Tab>("want");
   const [mapShow, setMapShow] = useState<{ want: boolean; been: boolean }>({ want: true, been: true });
   const [locating, setLocating] = useState(false);
@@ -37,6 +37,10 @@ export function MesaApp() {
   const [town, setTown] = useState("All");
   const [sort, setSort] = useState<Sort>("recent");
   const [adding, setAdding] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [signEmail, setSignEmail] = useState("");
+  const [signState, setSignState] = useState<"idle" | "sending" | "sent">("idle");
+  const [signError, setSignError] = useState("");
   const [toast, setToast] = useState("");
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 2200); return () => clearTimeout(t); }, [toast]);
@@ -90,6 +94,13 @@ export function MesaApp() {
     <>
       <header className="band">
         <div className="wrap">
+          <div className="authbar">
+            {canEdit ? (
+              <><span className="muted small">Signed in as {email}</span><button className="btn quiet" onClick={signOut}>Sign out</button></>
+            ) : (
+              <button className="btn quiet" onClick={() => setSigningIn((v) => !v)}>Owner sign in</button>
+            )}
+          </div>
           <div className="plaque">
             <h1>Bom Proveito</h1>
             <p className="tagline"><strong className="tagline-lead">My favorite restaurants in Portugal</strong>The places I&apos;ve tried and recommend, and those still waiting on my wish list.</p>
@@ -112,7 +123,46 @@ export function MesaApp() {
       </nav>
 
       <main className="wrap stack">
-        {adding ? (
+        {error && (
+          <div className="notice notice-error" role="alert">
+            <span>{error}</span>
+            <button className="btn quiet" onClick={dismissError}>Dismiss</button>
+          </div>
+        )}
+
+        {canEdit && localLeft.length > 0 && (
+          <div className="notice">
+            <span>{localLeft.length} restaurant{localLeft.length > 1 ? "s" : ""} saved in this browser {localLeft.length > 1 ? "aren't" : "isn't"} in the online list yet.</span>
+            <button className="btn primary" onClick={async () => { const n = localLeft.length; await importLocal(); setToast(`Imported ${n} restaurant${n > 1 ? "s" : ""}`); }}>Import them</button>
+          </div>
+        )}
+
+        {signingIn && !canEdit && (
+          <section className="panel" aria-label="Owner sign in">
+            <h2 className="panel-title">Owner sign in</h2>
+            {signState === "sent" ? (
+              <p>Check your email and tap the link. You&apos;ll come back here signed in.</p>
+            ) : (
+              <form
+                className="signin"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!signEmail.trim()) return;
+                  setSignState("sending"); setSignError("");
+                  const err = await signIn(signEmail.trim());
+                  if (err) { setSignError(err); setSignState("idle"); } else setSignState("sent");
+                }}
+              >
+                <p className="muted">Only the owner can add or change restaurants. We&apos;ll email you a sign-in link, with no password.</p>
+                <input type="email" required value={signEmail} onChange={(e) => setSignEmail(e.target.value)} placeholder="your@email.com" aria-label="Your email" autoComplete="email" />
+                {signError && <p className="signin-error">{signError}</p>}
+                <button className="btn primary" type="submit" disabled={signState === "sending"}>{signState === "sending" ? "Sending…" : "Email me a sign-in link"}</button>
+              </form>
+            )}
+          </section>
+        )}
+
+        {adding && canEdit ? (
           <section className="panel" aria-label="Add a restaurant">
             <h2 className="panel-title">Add a restaurant</h2>
             <RestaurantForm
@@ -128,9 +178,9 @@ export function MesaApp() {
               }}
             />
           </section>
-        ) : (
+        ) : canEdit ? (
           <button className="btn primary addbtn" onClick={() => setAdding(true)}>+ Add a restaurant</button>
-        )}
+        ) : null}
 
         {tab === "map" && ready && (
           <section className="mapview" aria-label="Map">
@@ -153,7 +203,7 @@ export function MesaApp() {
                   <b>{unmapped.length} restaurant{unmapped.length > 1 ? "s aren't" : " isn't"} on the map yet:</b>{" "}
                   {unmapped.slice(0, 5).map((r) => r.name).join(", ")}{unmapped.length > 5 ? "…" : ""}
                 </p>
-                <button className="btn" onClick={findMissing} disabled={locating}>{locating ? "Finding…" : "Find them on the map"}</button>
+                {canEdit && <button className="btn" onClick={findMissing} disabled={locating}>{locating ? "Finding…" : "Find them on the map"}</button>}
               </div>
             ) : null}
           </section>
@@ -188,7 +238,9 @@ export function MesaApp() {
         ) : tab === "map" ? null : inTab.length === 0 ? (
           <div className="empty">
             <span className="tile-icon" aria-hidden="true" />
-            {tab === "want" ? (
+            {!canEdit ? (
+              <><h2>Nothing here yet</h2><p>This list doesn&apos;t have any restaurants yet. Check back soon.</p></>
+            ) : tab === "want" ? (
               <><h2>Your wish list is empty</h2><p>Heard about a good tasca? Tap <b>+ Add a restaurant</b> and save it here for later.</p></>
             ) : (
               <><h2>No visits yet</h2><p>When you&apos;ve eaten somewhere, add it here, or tap <b className="been-word">✓ I&apos;ve been</b> on your wish list. You can then rate it and add notes.</p></>
@@ -199,7 +251,7 @@ export function MesaApp() {
         ) : (
           <ul className="list">
             {shown.map((r) => (
-              <RestaurantCard key={r.id} r={r}
+              <RestaurantCard key={r.id} r={r} readOnly={!canEdit}
                 onEdit={(p) => {
                   edit(r.id, p);
                   // A changed address has no map position yet.
@@ -211,7 +263,7 @@ export function MesaApp() {
           </ul>
         )}
 
-        <p className="muted small">Your lists are saved in this browser only, so they stay private to you.</p>
+        <p className="muted small">{canEdit ? "Your lists are saved online. Anyone with the link can see them; only you can change them." : "Shared list. Only the owner can make changes."}</p>
       </main>
 
       <div className="tilestrip" aria-hidden="true" />

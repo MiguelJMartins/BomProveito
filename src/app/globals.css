@@ -197,3 +197,12 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
   .band .wrap { padding-block: 28px 26px; }
   .plaque { padding: 16px 14px; }
 }
+
+/* ---- Online list: sign-in, notices ---- */
+.authbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 4px; min-height: 36px; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line); background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; font-size: .92rem; }
+.notice.notice-error { background: #fdecea; border-color: var(--danger); color: var(--danger); }
+.signin { display: grid; gap: 10px; max-width: 420px; }
+.signin p { margin: 0; }
+.signin input { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font: 1rem var(--body); background: var(--surface); color: var(--fg); }
+.signin-error { color: var(--danger); font-size: .9rem; }
