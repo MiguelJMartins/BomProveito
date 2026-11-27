@@ -58,7 +58,7 @@ export function MesaApp() {
     .sort((a, b) => {
       if (sort === "name") return a.name.localeCompare(b.name, "pt");
       if (sort === "rating") return b.rating - a.rating || a.name.localeCompare(b.name, "pt");
-      return tab === "been" ? (b.visited || "").localeCompare(a.visited || "") || b.addedAt - a.addedAt : b.addedAt - a.addedAt;
+      return b.addedAt - a.addedAt;
     });
 
   /** Put a restaurant on the map if it doesn't have a position yet. */
@@ -193,7 +193,7 @@ export function MesaApp() {
               <label className="sort">
                 Sort
                 <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                  <option value="recent">{tab === "been" ? "Last visited" : "Recently added"}</option>
+                  <option value="recent">Recently added</option>
                   <option value="name">Name A–Z</option>
                   {tab === "been" && <option value="rating">Best rated</option>}
                 </select>

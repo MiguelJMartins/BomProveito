@@ -72,10 +72,6 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false }
                   onClick={() => onEdit({ rating: r.rating === n ? 0 : n })}>★</button>
               ))}
             </span>
-            <label className="visited">
-              Visited
-              <input id={`visited-${r.id}`} type="date" value={r.visited} disabled={readOnly} onChange={(e) => onEdit({ visited: e.target.value })} />
-            </label>
           </>
         )}
         {(!readOnly || r.note) && <input
