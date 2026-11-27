@@ -6,6 +6,7 @@ export type Restaurant = {
   name: string;
   address: string; // e.g. "Rua das Flores 12, 1200-195 Lisboa"
   town: string; // worked out from the address; used for the town filter
+  flag?: string; // emoji flag of the food's country, optional
   cuisine: string; // e.g. "Tasca", "Marisqueira", optional
   price: number; // 1–4 (€ to €€€€), 0 = not set
   status: ListStatus;
@@ -21,7 +22,7 @@ export type Restaurant = {
 
 export type RestaurantInput = Pick<
   Restaurant,
-  "name" | "address" | "town" | "cuisine" | "price" | "status" | "note" | "placeId" | "mapsUrl" | "lat" | "lng"
+  "name" | "address" | "town" | "cuisine" | "flag" | "price" | "status" | "note" | "placeId" | "mapsUrl" | "lat" | "lng"
 >;
 
 /** One suggestion in the list that appears while you type a name. */

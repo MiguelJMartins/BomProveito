@@ -1,4 +1,5 @@
 "use client";
+import { CUISINE_FLAGS } from "@/lib/flags";
 import { useState } from "react";
 import { townFromAddress, type ListStatus, type PlaceDetails, type RestaurantInput } from "@/lib/types";
 import { NameSearch } from "./NameSearch";
@@ -75,6 +76,13 @@ export function RestaurantForm({ initial, defaultStatus, submitLabel, onSave, on
       <label>
         <span>Type of food <span className="opt">optional</span></span>
         <input id={`${idp}-cuisine`} maxLength={40} list="types" value={v.cuisine} onChange={(e) => set("cuisine", e.target.value)} placeholder="e.g. Tasca" />
+      </label>
+      <label>
+        <span>Country of the food <span className="opt">optional</span></span>
+        <select id={`${idp}-flag`} value={v.flag || ""} onChange={(e) => setV((p) => ({ ...p, flag: e.target.value || undefined }))}>
+          <option value="">No flag</option>
+          {CUISINE_FLAGS.map(([f, n]) => <option key={n} value={f}>{f} {n}</option>)}
+        </select>
       </label>
       <label>
         Price
