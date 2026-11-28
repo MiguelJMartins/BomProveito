@@ -22,7 +22,7 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState(r.note);
   const level = levelOf(r);
-  const [pnote, setPnote] = useState(privateNote ?? "");
+  const [draft, setDraft] = useState<string | null>(null); // what is being typed; null = show the saved note
 
   if (editing) {
     return (
@@ -106,10 +106,10 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
           className="note private"
           aria-label={`Private note about ${r.name}, only you can see it`}
           maxLength={1000}
-          value={pnote}
+          value={draft ?? privateNote ?? ""}
           placeholder="🔒 Private note, only you see this"
-          onChange={(e) => setPnote(e.target.value)}
-          onBlur={() => { if (pnote !== privateNote) onPrivateNote(pnote); }}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => { if (draft !== null && draft !== privateNote) onPrivateNote(draft); setDraft(null); }}
         />}
       </div>
     </li>
