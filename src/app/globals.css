@@ -241,3 +241,4 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 .level.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .level.static { display: inline-block; }
 .unrated { font-size: .85rem; font-style: italic; }
+.level:disabled { cursor: default; opacity: 1; }

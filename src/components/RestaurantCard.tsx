@@ -79,16 +79,15 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
 
       <div className="extra">
         <div className="ratingline">
-          {r.status === "been" && !readOnly && (
+          {r.status === "been" && (
             <span className="levels" role="group" aria-label="Your rating">
               {LEVELS.map((name, i) => (
-                <button key={name} type="button" className={`level${level === i + 1 ? " on" : ""}`} aria-pressed={level === i + 1}
+                <button key={name} type="button" className={`level${level === i + 1 ? " on" : ""}`} aria-pressed={level === i + 1} disabled={readOnly}
                   onClick={() => onEdit({ level: level === i + 1 ? 0 : i + 1 })}>{name}</button>
               ))}
             </span>
           )}
-          {r.status === "been" && readOnly && level > 0 && <span className="level on static">{LEVELS[level - 1]}</span>}
-          {(r.status === "want" || (readOnly && level === 0)) && <span className="unrated">Not rated yet</span>}
+          {r.status === "want" && <span className="unrated">Not rated yet</span>}
           {r.price > 0 && <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span>}
         </div>
         {(!readOnly || r.note) && <input
