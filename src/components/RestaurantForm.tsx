@@ -75,7 +75,7 @@ export function RestaurantForm({ initial, defaultStatus, submitLabel, onSave, on
       </label>
       <label>
         <span>Type of food <span className="opt">optional</span></span>
-        <input id={`${idp}-cuisine`} maxLength={40} list="types" value={v.cuisine} onChange={(e) => set("cuisine", e.target.value)} placeholder="e.g. Tasca" />
+        <input id={`${idp}-cuisine`} maxLength={100} list="types" value={v.cuisine} onChange={(e) => set("cuisine", e.target.value)} placeholder="e.g. Tasca" />
       </label>
       <div className="full flagpick" role="group" aria-label="Country of the food">
         <span>Country of the food <span className="opt">optional, pick one or more</span></span>
