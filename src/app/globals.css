@@ -236,3 +236,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-heig
 .extra .note { flex: none; width: 100%; }
 .ratingline { display: flex; align-items: center; gap: 12px; color: var(--muted); }
 .extra .note.private { background: var(--surface); border-style: dashed; }
+.levels { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.level { border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 3px 11px; border-radius: 99px; font: .85rem var(--body); }
+.level.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.level.static { display: inline-block; }
+.unrated { font-size: .85rem; font-style: italic; }

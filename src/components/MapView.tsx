@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap, LayerGroup } from "leaflet";
-import type { Restaurant } from "@/lib/types";
+import { LEVELS, levelOf, type Restaurant } from "@/lib/types";
 
 type Props = { places: Restaurant[] };
 
@@ -26,7 +26,7 @@ function drawPins(leaflet: typeof import("leaflet"), m: LeafletMap, layer: Layer
       iconAnchor: [13, 32],
       popupAnchor: [0, -28],
     });
-    const stars = r.status === "been" && r.rating ? ` · ${"★".repeat(r.rating)}` : "";
+    const stars = r.status === "been" && levelOf(r) ? ` · ${LEVELS[levelOf(r) - 1]}` : "";
     const price = r.price ? ` · ${"€".repeat(r.price)}` : "";
     leaflet.marker([r.lat, r.lng], { icon, title: r.name, alt: r.name })
       .bindPopup(

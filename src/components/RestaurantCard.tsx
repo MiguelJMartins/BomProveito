@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Restaurant, RestaurantInput } from "@/lib/types";
+import { LEVELS, levelOf, type Restaurant, type RestaurantInput } from "@/lib/types";
 import { RestaurantForm } from "./RestaurantForm";
 
 type Props = {
@@ -21,6 +21,7 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState(r.note);
+  const level = levelOf(r);
   const [pnote, setPnote] = useState(privateNote ?? "");
 
   if (editing) {
@@ -77,20 +78,19 @@ export function RestaurantCard({ r, onEdit, onMove, onRemove, readOnly = false, 
       </div>
 
       <div className="extra">
-        {(r.status === "been" || r.price > 0) && (
-          <div className="ratingline">
-            {r.status === "been" && (
-              <span className="stars" role="group" aria-label="Your rating">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} type="button" className={n <= r.rating ? "on" : ""} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={n <= r.rating}
-                    disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined}
-                    onClick={() => onEdit({ rating: r.rating === n ? 0 : n })}>★</button>
-                ))}
-              </span>
-            )}
-            {r.price > 0 && <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span>}
-          </div>
-        )}
+        <div className="ratingline">
+          {r.status === "been" && !readOnly && (
+            <span className="levels" role="group" aria-label="Your rating">
+              {LEVELS.map((name, i) => (
+                <button key={name} type="button" className={`level${level === i + 1 ? " on" : ""}`} aria-pressed={level === i + 1}
+                  onClick={() => onEdit({ level: level === i + 1 ? 0 : i + 1 })}>{name}</button>
+              ))}
+            </span>
+          )}
+          {r.status === "been" && readOnly && level > 0 && <span className="level on static">{LEVELS[level - 1]}</span>}
+          {(r.status === "want" || (readOnly && level === 0)) && <span className="unrated">Not rated yet</span>}
+          {r.price > 0 && <span className="price" aria-label={`Price ${r.price} of 4`}>{"€".repeat(r.price)}</span>}
+        </div>
         {(!readOnly || r.note) && <input
           id={`note-${r.id}`}
           readOnly={readOnly}

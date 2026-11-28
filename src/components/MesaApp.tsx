@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { ListStatus, Restaurant } from "@/lib/types";
 import { useLists } from "@/lib/useLists";
+import { levelOf } from "@/lib/types";
 import { districtOf, OTHER } from "@/lib/districts";
 import { RestaurantCard } from "./RestaurantCard";
 import { RestaurantForm } from "./RestaurantForm";
@@ -68,7 +69,7 @@ export function MesaApp() {
     .filter((r) => !q || [r.name, r.address, r.cuisine, r.note].some((f) => norm(f).includes(q)))
     .sort((a, b) => {
       if (sort === "name") return a.name.localeCompare(b.name, "pt");
-      if (sort === "rating") return b.rating - a.rating || a.name.localeCompare(b.name, "pt");
+      if (sort === "rating") return levelOf(b) - levelOf(a) || a.name.localeCompare(b.name, "pt");
       return b.addedAt - a.addedAt;
     });
 
